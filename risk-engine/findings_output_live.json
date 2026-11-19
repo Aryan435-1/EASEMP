@@ -1,16 +1,1617 @@
 [
   {
     "asset": "scanme.nmap.org",
+    "port": 22,
+    "product": "OpenSSH",
+    "version": "6.6.1p1 Ubuntu 2ubuntu2.13",
+    "findings": [
+      {
+        "cve_id": "CVE-2007-2768",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2008-3844",
+        "cvss_score": 9.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 65,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2015-5352",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2015-5600",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2015-6563",
+        "cvss_score": 6.4,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2015-6564",
+        "cvss_score": 7.0,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 57,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2015-8325",
+        "cvss_score": 7.8,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 60,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-10009",
+        "cvss_score": 7.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-10010",
+        "cvss_score": 7.0,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 57,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-10011",
+        "cvss_score": 6.2,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 54,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-10012",
+        "cvss_score": 7.8,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 60,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-10708",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-1908",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-20012",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-3115",
+        "cvss_score": 6.4,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-6210",
+        "cvss_score": 5.9,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 53,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2016-6515",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2017-15906",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2018-15473",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2018-15919",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2018-20685",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2019-6109",
+        "cvss_score": 6.8,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 56,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2019-6110",
+        "cvss_score": 6.8,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 56,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2019-6111",
+        "cvss_score": 5.9,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 53,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2020-14145",
+        "cvss_score": 5.9,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 53,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2020-15778",
+        "cvss_score": 7.4,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2021-36368",
+        "cvss_score": 3.7,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 45,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2021-41617",
+        "cvss_score": 7.0,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 57,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2023-38408",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2023-48795",
+        "cvss_score": 5.9,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 53,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2023-51385",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2023-51767",
+        "cvss_score": 7.0,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 57,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106552",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106553",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106555",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106582",
+        "cvss_score": 3.7,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 45,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106583",
+        "cvss_score": 7.8,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 60,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106584",
+        "cvss_score": 3.3,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 44,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106585",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106586",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-106587",
+        "cvss_score": 3.3,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 44,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-123158",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": true,
+        "risk_score": 86,
+        "priority": "CRITICAL",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-35385",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-35387",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-35388",
+        "cvss_score": 2.5,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 41,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-35414",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-59995",
+        "cvss_score": 5.4,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-59996",
+        "cvss_score": 5.4,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-59997",
+        "cvss_score": 5.4,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-59998",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-59999",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-60000",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-60001",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-60002",
+        "cvss_score": 9.4,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 65,
+        "priority": "HIGH",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-73281",
+        "cvss_score": 3.5,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 45,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-73282",
+        "cvss_score": 4.8,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 49,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      },
+      {
+        "cve_id": "CVE-2026-73283",
+        "cvss_score": 2.5,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 41,
+        "priority": "MEDIUM",
+        "confidence": 0.6
+      }
+    ]
+  },
+  {
+    "asset": "scanme.nmap.org",
     "port": 80,
     "product": "Apache httpd",
     "version": "2.4.7",
     "findings": [
       {
-        "cve_id": "CVE-2014-0226",
-        "cvss_score": 7.1,
+        "cve_id": "CVE-2006-20001",
+        "cvss_score": 7.5,
         "severity": "HIGH",
         "known_exploited": false,
-        "risk_score": 57,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2013-5704",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2013-6438",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-0098",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-0117",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-0118",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-0226",
+        "cvss_score": 6.8,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 56,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-0231",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-3523",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-3581",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2014-8109",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2015-0228",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2015-3183",
+        "cvss_score": 5.0,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 50,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2015-3185",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2016-0736",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2016-2161",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2016-4975",
+        "cvss_score": 6.1,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 54,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2016-5387",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2016-8612",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2016-8743",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2017-15710",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2017-15715",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2017-3167",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2017-7679",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2017-9788",
+        "cvss_score": 9.1,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 64,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2017-9798",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2018-1283",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2018-1301",
+        "cvss_score": 5.9,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 53,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2018-1302",
+        "cvss_score": 5.9,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 53,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2018-1303",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2018-1312",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2018-17199",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2019-0217",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2019-0220",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2019-10092",
+        "cvss_score": 6.1,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 54,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2019-10098",
+        "cvss_score": 6.1,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 54,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2019-17567",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2020-11985",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2020-13938",
+        "cvss_score": 5.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 52,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2020-1927",
+        "cvss_score": 6.1,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 54,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2020-1934",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2020-35452",
+        "cvss_score": 7.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-26690",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-26691",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-34798",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-39275",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-40438",
+        "cvss_score": 9.0,
+        "severity": "CRITICAL",
+        "known_exploited": true,
+        "risk_score": 89,
+        "priority": "CRITICAL",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-44224",
+        "cvss_score": 8.2,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2021-44790",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-22719",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-22720",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-22721",
+        "cvss_score": 9.1,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 64,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-23943",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-26377",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-28330",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-28614",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-28615",
+        "cvss_score": 9.1,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 64,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-29404",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-30556",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-31813",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-36760",
+        "cvss_score": 9.0,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 64,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2022-37436",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2023-25690",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2023-31122",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2023-38709",
+        "cvss_score": 7.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-24795",
+        "cvss_score": 6.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-38472",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-38473",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-38474",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-38475",
+        "cvss_score": 9.1,
+        "severity": "CRITICAL",
+        "known_exploited": true,
+        "risk_score": 89,
+        "priority": "CRITICAL",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-38476",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-38477",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-39573",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-40898",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-42516",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-43204",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-43394",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2024-47252",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2025-49812",
+        "cvss_score": 7.4,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2025-58098",
+        "cvss_score": 8.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 62,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2025-59775",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2025-65082",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2025-66200",
+        "cvss_score": 5.4,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-24072",
+        "cvss_score": 8.8,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 63,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-28780",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-29167",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-29169",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-29170",
+        "cvss_score": 6.1,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 54,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-33006",
+        "cvss_score": 4.8,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 49,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-33007",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-33523",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-33857",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-34032",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-34059",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-34355",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-34356",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-42356",
+        "cvss_score": 3.7,
+        "severity": "LOW",
+        "known_exploited": false,
+        "risk_score": 45,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-42528",
+        "cvss_score": 4.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 48,
+        "priority": "MEDIUM",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-42535",
+        "cvss_score": 9.1,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 64,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-42536",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-43951",
+        "cvss_score": 6.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 55,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-44119",
+        "cvss_score": 5.5,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 52,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-44185",
+        "cvss_score": 7.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-44186",
+        "cvss_score": 7.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-44631",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-46729",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-48005",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-56153",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-56154",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-56449",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-57941",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-58415",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-59685",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-59797",
+        "cvss_score": 9.8,
+        "severity": "CRITICAL",
+        "known_exploited": false,
+        "risk_score": 67,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-63045",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-63292",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-63686",
+        "cvss_score": 7.5,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 59,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-73636",
+        "cvss_score": 8.1,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 61,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-73637",
+        "cvss_score": 7.3,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 58,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-79768",
+        "cvss_score": 5.3,
+        "severity": "MEDIUM",
+        "known_exploited": false,
+        "risk_score": 51,
+        "priority": "HIGH",
+        "confidence": 0.9
+      },
+      {
+        "cve_id": "CVE-2026-93546",
+        "cvss_score": 8.8,
+        "severity": "HIGH",
+        "known_exploited": false,
+        "risk_score": 63,
         "priority": "HIGH",
         "confidence": 0.9
       }

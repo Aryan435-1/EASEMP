@@ -8,6 +8,7 @@ This module orchestrates the full Risk Engine pipeline:
 """
 
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -26,11 +27,14 @@ ASSET_CRITICALITY: Dict[str, int] = {
 DEFAULT_CRITICALITY: int = 5
 
 
-def process_recon_output(recon_data: List[Dict[str, Any]]) -> List[AssetFindings]:
+def process_recon_output(
+    recon_data: List[Dict[str, Any]], cve_source: str = "mock"
+) -> List[AssetFindings]:
     """Process recon data through CVE correlation, misconfiguration checks, and risk scoring.
 
     Args:
         recon_data: List of asset dictionaries matching recon_output.schema.json structure.
+        cve_source: Data source for CVE correlation ('mock' or 'nvd'). Defaults to 'mock'.
 
     Returns:
         List of AssetFindings objects containing scored findings for each service with findings.
@@ -56,7 +60,12 @@ def process_recon_output(recon_data: List[Dict[str, Any]]) -> List[AssetFindings
             )
 
             # Gather CVE correlation findings and rule-based misconfiguration findings
-            cve_findings = correlate_cve(service.product, service.version)
+            cve_findings = correlate_cve(
+                service.product,
+                service.version,
+                cpes=service.cpes,
+                source=cve_source,
+            )
             misconfig_findings = check_misconfigurations(service, exposure)
             combined_findings: List[Finding] = cve_findings + misconfig_findings
 
@@ -108,20 +117,23 @@ def findings_to_dict(asset_findings: AssetFindings) -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
     base_dir = Path(__file__).parent
-    if len(sys.argv) > 1 and sys.argv[1] == "live":
+    is_live = len(sys.argv) > 1 and sys.argv[1] == "live"
+    cve_source = "nvd" if is_live else "mock"
+
+    if is_live:
         input_path = base_dir.parent / "shared" / "sample_data" / "live_recon_output.json"
-    else:
-        input_path = base_dir.parent / "shared" / "sample_data" / "sample_recon_output.json"
-    if len(sys.argv) > 1 and sys.argv[1] == "live":
         output_path = base_dir / "findings_output_live.json"
     else:
+        input_path = base_dir.parent / "shared" / "sample_data" / "sample_recon_output.json"
         output_path = base_dir / "findings_output_sample.json"
 
     with open(input_path, "r", encoding="utf-8") as f:
         recon_data = json.load(f)
 
-    asset_findings_list = process_recon_output(recon_data)
+    asset_findings_list = process_recon_output(recon_data, cve_source=cve_source)
     dict_results = [findings_to_dict(af) for af in asset_findings_list]
 
     with open(output_path, "w", encoding="utf-8") as f:
@@ -129,4 +141,6 @@ if __name__ == "__main__":
 
     total_assets = len(recon_data)
     total_findings = sum(len(af.findings) for af in asset_findings_list)
-    print(f"Processed {total_assets} assets, found {total_findings} findings")
+    print(
+        f"Processed {total_assets} assets, found {total_findings} findings (source: {cve_source})"
+    )
