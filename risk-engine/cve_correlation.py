@@ -21,6 +21,10 @@ from models import Finding
 
 logger = logging.getLogger(__name__)
 
+
+class NVDLookupIncomplete(Exception):
+    """Raised when an NVD lookup could not be completed for a product and version."""
+
 MOCK_CVE_DB: Dict[str, List[Dict[str, Any]]] = {
     "nginx:1.18.0": [
         {
@@ -100,11 +104,26 @@ def _correlate_nvd(
         if cves is None:
             try:
                 cves = fetch_cves_for_cpe(candidate)
-                store_cves_in_cache(key_product, key_version, cves)
             except NVDError as exc:
-                logger.warning("NVD query failed for %r: %s", candidate, exc)
+                logger.warning(
+                    "NVD query failed for %s %s (candidate %r): %s",
+                    product,
+                    version,
+                    candidate,
+                    exc,
+                )
                 nvd_failed = True
                 break
+
+            try:
+                store_cves_in_cache(key_product, key_version, cves)
+            except Exception as exc:
+                logger.warning(
+                    "could not write NVD cache for %s:%s: %s",
+                    key_product,
+                    key_version,
+                    exc,
+                )
         if cves:
             winning_cves = cves
             winning_candidate = candidate
@@ -142,19 +161,17 @@ def _correlate_nvd(
             findings.append(finding)
         return findings
 
-    # 4. If nothing won, log and return empty list
+    # 4. If nothing won, log and return or raise
     if nvd_failed:
-        logger.info(
-            "NVD query failed for %s %s; returning zero findings",
-            product,
-            version,
+        raise NVDLookupIncomplete(
+            f"could not check {product} {version} against NVD"
         )
-    else:
-        candidate_list = [c for c, _ in candidates]
-        logger.info(
-            "No CVEs found for any candidate spelling: %s",
-            candidate_list,
-        )
+
+    candidate_list = [c for c, _ in candidates]
+    logger.info(
+        "No CVEs found for any candidate spelling: %s",
+        candidate_list,
+    )
     return []
 
 

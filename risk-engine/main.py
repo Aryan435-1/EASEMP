@@ -13,10 +13,12 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from cve_correlation import correlate_cve
+from cve_correlation import NVDLookupIncomplete, correlate_cve
 from misconfig_checks import check_misconfigurations
 from models import AssetFindings, Finding, Service
 from risk_scoring import score_finding
+
+logger = logging.getLogger(__name__)
 
 # Asset business criticality ratings (0-10)
 ASSET_CRITICALITY: Dict[str, int] = {
@@ -28,13 +30,16 @@ DEFAULT_CRITICALITY: int = 5
 
 
 def process_recon_output(
-    recon_data: List[Dict[str, Any]], cve_source: str = "mock"
+    recon_data: List[Dict[str, Any]],
+    cve_source: str = "mock",
+    unchecked: list[str] | None = None,
 ) -> List[AssetFindings]:
     """Process recon data through CVE correlation, misconfiguration checks, and risk scoring.
 
     Args:
         recon_data: List of asset dictionaries matching recon_output.schema.json structure.
         cve_source: Data source for CVE correlation ('mock' or 'nvd'). Defaults to 'mock'.
+        unchecked: Optional list to collect services that could not be checked against NVD.
 
     Returns:
         List of AssetFindings objects containing scored findings for each service with findings.
@@ -60,12 +65,28 @@ def process_recon_output(
             )
 
             # Gather CVE correlation findings and rule-based misconfiguration findings
-            cve_findings = correlate_cve(
-                service.product,
-                service.version,
-                cpes=service.cpes,
-                source=cve_source,
-            )
+            try:
+                cve_findings = correlate_cve(
+                    service.product,
+                    service.version,
+                    cpes=service.cpes,
+                    source=cve_source,
+                )
+            except NVDLookupIncomplete as exc:
+                logger.warning(
+                    "CVE correlation incomplete for %s:%d %s %s: %s",
+                    hostname,
+                    service.port,
+                    service.product,
+                    service.version,
+                    exc,
+                )
+                if unchecked is not None:
+                    unchecked.append(
+                        f"{hostname}:{service.port} {service.product} {service.version}"
+                    )
+                cve_findings = []
+
             misconfig_findings = check_misconfigurations(service, exposure)
             combined_findings: List[Finding] = cve_findings + misconfig_findings
 
@@ -133,7 +154,10 @@ if __name__ == "__main__":
     with open(input_path, "r", encoding="utf-8") as f:
         recon_data = json.load(f)
 
-    asset_findings_list = process_recon_output(recon_data, cve_source=cve_source)
+    unchecked: list[str] = []
+    asset_findings_list = process_recon_output(
+        recon_data, cve_source=cve_source, unchecked=unchecked
+    )
     dict_results = [findings_to_dict(af) for af in asset_findings_list]
 
     with open(output_path, "w", encoding="utf-8") as f:
@@ -144,3 +168,7 @@ if __name__ == "__main__":
     print(
         f"Processed {total_assets} assets, found {total_findings} findings (source: {cve_source})"
     )
+    if unchecked:
+        print(f"WARNING: {len(unchecked)} service(s) could not be checked against NVD:")
+        for entry in unchecked:
+            print(entry)
