@@ -14,6 +14,18 @@
         "exposure": {
           "type": "string",
           "enum": ["internal", "external"]
+        },
+        "criticality": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["gateway", "host"]
         }
       }
     },

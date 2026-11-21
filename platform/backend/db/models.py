@@ -31,6 +31,8 @@ class Asset(Base):
     exposure: Mapped[Optional[str]] = Column(String, nullable=True)
     criticality: Mapped[Optional[int]] = Column(Integer, nullable=True)
     dataset: Mapped[str] = Column(String, nullable=False, default="sample", index=True)
+    vendor: Mapped[Optional[str]] = Column(String, nullable=True)
+    role: Mapped[Optional[str]] = Column(String, nullable=True)
 
     # Relationships
     findings: Mapped[List["Finding"]] = relationship(
@@ -41,7 +43,7 @@ class Asset(Base):
         return (
             f"<Asset(id={self.id}, hostname='{self.hostname}', ip='{self.ip}', "
             f"exposure='{self.exposure}', criticality={self.criticality}, "
-            f"dataset='{self.dataset}')>"
+            f"dataset='{self.dataset}', vendor={self.vendor!r}, role={self.role!r})>"
         )
 
 

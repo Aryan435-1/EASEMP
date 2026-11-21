@@ -7,6 +7,7 @@ It supports two correlation sources:
 """
 
 import logging
+from dataclasses import dataclass
 from typing import Any, Dict, List
 
 from cpe_utils import (
@@ -15,11 +16,22 @@ from cpe_utils import (
     candidates_from_name,
     cpe22_to_cpe23,
     cpe_cache_key,
+    cpe_version_is_specific,
     has_distro_suffix,
+    is_specific_version,
 )
 from models import Finding
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class Correlation:
+    """Result of correlating a service against a vulnerability database."""
+
+    findings: List[Finding]
+    status: str  # "checked", "unmatched", or "lookup_failed"
+    detail: str
 
 
 class NVDLookupIncomplete(Exception):
@@ -64,12 +76,17 @@ MOCK_CVE_DB: Dict[str, List[Dict[str, Any]]] = {
 
 def _correlate_nvd(
     product: str, version: str, cpes: list[str]
-) -> List[Finding]:
+) -> Correlation:
     """Correlate vulnerabilities against NVD using candidate CPEs and local cache."""
-    from nvd_cache import get_cached_cves, store_cves_in_cache
-    from nvd_client import NVDError, fetch_cves_for_cpe
+    # a. If version.strip() is non-empty and not is_specific_version(version):
+    if version.strip() and not is_specific_version(version):
+        return Correlation(
+            findings=[],
+            status="unmatched",
+            detail=f"version {version!r} is a range or wildcard, not an exact version",
+        )
 
-    # 1. Build an ordered, de-duplicated list of (candidate, from_mapping)
+    # b. Build candidates as today
     candidates: list[tuple[str, bool]] = []
     seen: set[str] = set()
 
@@ -88,15 +105,37 @@ def _correlate_nvd(
                 seen.add(cand)
                 candidates.append((cand, True))
 
-    if not candidates:
-        logger.info("no CPE candidates for %s %s", product, version)
-        return []
+    # DROP every candidate whose CPE fails cpe_version_is_specific
+    candidates = [
+        (cand, from_map)
+        for cand, from_map in candidates
+        if cpe_version_is_specific(cand)
+    ]
 
-    # 2. For each candidate in order:
+    if not candidates:
+        if not product.strip() and not version.strip():
+            detail = "no product name or version reported"
+        elif not product.strip():
+            detail = "no product name reported"
+        elif not version.strip():
+            detail = "no version reported"
+        else:
+            detail = (
+                "no CPE with an exact version (Nmap reported none and the product"
+                " is not in the name mapping)"
+            )
+        return Correlation(findings=[], status="unmatched", detail=detail)
+
+    # c. Only after that, import nvd_cache and nvd_client lazily
+    from nvd_cache import get_cached_cves, store_cves_in_cache
+    from nvd_client import NVDError, fetch_cves_for_cpe
+
+    # d. Lookup loop
     winning_cves: list[dict] | None = None
     winning_candidate: str | None = None
     winning_from_mapping: bool = False
     nvd_failed: bool = False
+    nvd_error_msg: str = ""
 
     for candidate, from_mapping in candidates:
         key_product, key_version = cpe_cache_key(candidate)
@@ -113,6 +152,7 @@ def _correlate_nvd(
                     exc,
                 )
                 nvd_failed = True
+                nvd_error_msg = str(exc)
                 break
 
             try:
@@ -130,7 +170,7 @@ def _correlate_nvd(
             winning_from_mapping = from_mapping
             break
 
-    # 3. If a candidate won, build findings with adjusted confidence
+    # Outcomes:
     if winning_cves is not None:
         confidence = 0.9
         if winning_from_mapping:
@@ -159,12 +199,17 @@ def _correlate_nvd(
                 confidence=confidence,
             )
             findings.append(finding)
-        return findings
+        return Correlation(
+            findings=findings,
+            status="checked",
+            detail=f"matched {winning_candidate} ({len(winning_cves)} CVEs)",
+        )
 
-    # 4. If nothing won, log and return or raise
     if nvd_failed:
-        raise NVDLookupIncomplete(
-            f"could not check {product} {version} against NVD"
+        return Correlation(
+            findings=[],
+            status="lookup_failed",
+            detail=nvd_error_msg or f"could not check {product} {version} against NVD",
         )
 
     candidate_list = [c for c, _ in candidates]
@@ -172,16 +217,20 @@ def _correlate_nvd(
         "No CVEs found for any candidate spelling: %s",
         candidate_list,
     )
-    return []
+    return Correlation(
+        findings=[],
+        status="checked",
+        detail="no CVEs found for any spelling",
+    )
 
 
-def correlate_cve(
+def correlate_service(
     product: str,
     version: str,
     cpes: list[str] | None = None,
     source: str = "mock",
-) -> List[Finding]:
-    """Correlate a product and version against CVE records to identify potential vulnerabilities.
+) -> Correlation:
+    """Correlate a service against CVE records and return findings with coverage status.
 
     Args:
         product: The product name (e.g., 'nginx', 'Apache').
@@ -190,7 +239,8 @@ def correlate_cve(
         source: CVE source ('mock' or 'nvd'). Defaults to 'mock'.
 
     Returns:
-        A list of Finding objects with CVE data populated and placeholder risk parameters.
+        Correlation containing findings list, status ('checked', 'unmatched', 'lookup_failed'),
+        and explanatory detail string.
 
     Raises:
         ValueError: If source is not 'mock' or 'nvd'.
@@ -212,10 +262,37 @@ def correlate_cve(
             )
             findings.append(finding)
 
-        return findings
+        return Correlation(findings=findings, status="checked", detail="mock database")
     elif source == "nvd":
         return _correlate_nvd(product, version, cpes or [])
     else:
         raise ValueError(
             f"Invalid CVE source {source!r}. Must be 'mock' or 'nvd'."
         )
+
+
+def correlate_cve(
+    product: str,
+    version: str,
+    cpes: list[str] | None = None,
+    source: str = "mock",
+) -> List[Finding]:
+    """Correlate a product and version against CVE records to identify potential vulnerabilities.
+
+    Args:
+        product: The product name (e.g., 'nginx', 'Apache').
+        version: The version string (e.g., '1.18.0').
+        cpes: Optional list of CPE strings detected for the service.
+        source: CVE source ('mock' or 'nvd'). Defaults to 'mock'.
+
+    Returns:
+        A list of Finding objects with CVE data populated and placeholder risk parameters.
+
+    Raises:
+        NVDLookupIncomplete: If source is 'nvd' and NVD lookup failed.
+        ValueError: If source is not 'mock' or 'nvd'.
+    """
+    corr = correlate_service(product, version, cpes=cpes, source=source)
+    if corr.status == "lookup_failed":
+        raise NVDLookupIncomplete(corr.detail)
+    return corr.findings

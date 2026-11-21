@@ -39,6 +39,8 @@ def get_assets(
             "ip": asset.ip,
             "exposure": asset.exposure,
             "criticality": asset.criticality,
+            "vendor": asset.vendor,
+            "role": asset.role,
             "finding_count": len(asset.findings),
         }
         for asset in assets

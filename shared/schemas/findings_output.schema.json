@@ -9,6 +9,11 @@
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "product": { "type": "string" },
     "version": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["checked", "unmatched", "lookup_failed"]
+    },
+    "note": { "type": "string" },
     "findings": {
       "type": "array",
       "items": {

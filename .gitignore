@@ -5,3 +5,5 @@ venv/
 node_modules/
 .vscode/
 *.db
+# Private scan results (home network) - never commit
+private/

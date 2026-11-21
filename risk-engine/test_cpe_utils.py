@@ -20,7 +20,9 @@ from cpe_utils import (
     clean_version,
     cpe22_to_cpe23,
     cpe_cache_key,
+    cpe_version_is_specific,
     has_distro_suffix,
+    is_specific_version,
 )
 
 
@@ -154,6 +156,41 @@ def test_cpe_cache_key_split_spelling() -> Tuple[bool, str]:
         return False, f"FAIL: {desc} - {e}"
 
 
+def test_is_specific_version() -> Tuple[bool, str]:
+    desc = "is_specific_version correctly identifies specific versions vs wildcards or ranges"
+    try:
+        assert is_specific_version("2.4.7") is True, "Expected True for '2.4.7'"
+        assert is_specific_version("6.6.1p1 Ubuntu 2ubuntu2.13") is True, (
+            "Expected True for '6.6.1p1 Ubuntu 2ubuntu2.13'"
+        )
+        assert is_specific_version("5.7.31-0ubuntu0.18.04.1") is True, (
+            "Expected True for '5.7.31-0ubuntu0.18.04.1'"
+        )
+
+        assert is_specific_version("") is False, "Expected False for ''"
+        assert is_specific_version("*") is False, "Expected False for '*'"
+        assert is_specific_version("9.6.0 or later") is False, "Expected False for '9.6.0 or later'"
+        assert is_specific_version("1.14.0 - 1.17.x") is False, "Expected False for '1.14.0 - 1.17.x'"
+        return True, f"PASS: {desc}"
+    except Exception as e:
+        return False, f"FAIL: {desc} - {e}"
+
+
+def test_cpe_version_is_specific() -> Tuple[bool, str]:
+    desc = "cpe_version_is_specific identifies whether CPE 2.3 version field is specific"
+    try:
+        apache_cpe = "cpe:2.3:a:apache:http_server:2.4.7:*:*:*:*:*:*:*"
+        assert cpe_version_is_specific(apache_cpe) is True, f"Expected True for {apache_cpe!r}"
+
+        postgres_wildcard = "cpe:2.3:a:postgresql:postgresql:*:*:*:*:*:*:*:*"
+        assert cpe_version_is_specific(postgres_wildcard) is False, (
+            f"Expected False for {postgres_wildcard!r}"
+        )
+        return True, f"PASS: {desc}"
+    except Exception as e:
+        return False, f"FAIL: {desc} - {e}"
+
+
 def run_all_tests():
     tests = [
         test_cpe22_to_cpe23_conversions,
@@ -164,6 +201,8 @@ def run_all_tests():
         test_candidates_from_name_known_product,
         test_candidates_from_name_unknown_product,
         test_cpe_cache_key_split_spelling,
+        test_is_specific_version,
+        test_cpe_version_is_specific,
     ]
 
     passed_count = 0

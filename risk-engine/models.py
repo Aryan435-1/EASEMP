@@ -45,3 +45,5 @@ class AssetFindings:
     product: str
     version: str
     findings: List[Finding] = field(default_factory=list)
+    status: str = "checked"
+    note: str = ""

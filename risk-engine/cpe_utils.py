@@ -11,6 +11,16 @@ from typing import List, Tuple
 _CPE_FIELD_RE = re.compile(r"^[A-Za-z0-9_.\-~*]+$")
 _VERSION_RE = re.compile(r"^[0-9][0-9A-Za-z.]*")
 _OPENSSH_PATCH_RE = re.compile(r"^(\d+(?:\.\d+)*)(p\d+)$")
+_RANGE_KEYWORDS = (
+    " or later",
+    " or earlier",
+    " or newer",
+    " or older",
+    " - ",
+    " to ",
+    " through ",
+)
+_WILDCARD_PATTERN = re.compile(r"\.[xX*]\b")
 
 DISTRO_KEYWORDS: Tuple[str, ...] = (
     "ubuntu",
@@ -164,3 +174,31 @@ def cpe_cache_key(cpe23: str) -> tuple[str, str]:
             return (prod_key, version)
         return (prod_key, f"{version}:{update}")
     return (cpe23, "")
+
+
+def is_specific_version(version: str) -> bool:
+    """Return False if version is empty, wildcard, range, or unspecific."""
+    if not isinstance(version, str):
+        return False
+    stripped = version.strip()
+    if stripped in ("", "*", "-"):
+        return False
+    if not clean_version(stripped):
+        return False
+    low = stripped.lower()
+    if any(kw in low for kw in _RANGE_KEYWORDS):
+        return False
+    if _WILDCARD_PATTERN.search(stripped):
+        return False
+    return True
+
+
+def cpe_version_is_specific(cpe23: str) -> bool:
+    """Return True only if cpe23 has 13 fields and version (index 5) is not '*', '-', or empty."""
+    if not isinstance(cpe23, str):
+        return False
+    parts = cpe23.split(":")
+    if len(parts) != 13:
+        return False
+    v = parts[5].strip()
+    return v not in ("*", "-", "")

@@ -49,6 +49,11 @@ def ingest_data() -> None:
             repo_root / "shared" / "sample_data" / "live_recon_output.json",
             repo_root / "risk-engine" / "findings_output_live.json",
         ),
+        (
+            "home",
+            repo_root / "private" / "home_recon_output.json",
+            repo_root / "private" / "home_findings_output.json",
+        ),
     ]
 
     # 3. Open a database session
@@ -80,7 +85,14 @@ def ingest_data() -> None:
 
                 ip = asset_info.get("ip")
                 exposure = asset_info.get("exposure")
-                criticality = ASSET_CRITICALITY.get(hostname, DEFAULT_CRITICALITY)
+                raw_crit = asset_info.get("criticality")
+                if isinstance(raw_crit, int) and not isinstance(raw_crit, bool):
+                    criticality = max(0, min(raw_crit, 10))
+                else:
+                    criticality = ASSET_CRITICALITY.get(hostname, DEFAULT_CRITICALITY)
+
+                vendor = asset_info.get("vendor") or None
+                role = asset_info.get("role") or None
 
                 asset_obj = Asset(
                     hostname=hostname,
@@ -88,6 +100,8 @@ def ingest_data() -> None:
                     exposure=exposure,
                     criticality=criticality,
                     dataset=dataset_name,
+                    vendor=vendor,
+                    role=role,
                 )
                 db.add(asset_obj)
                 db.flush()  # Flush to generate asset_obj.id

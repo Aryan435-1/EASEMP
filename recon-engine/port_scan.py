@@ -23,7 +23,7 @@ def scan_ports(ip: str) -> List[Dict[str, Any]]:
 
     try:
         scanner = nmap.PortScanner()
-        scanner.scan(ip, arguments='-sV -T3 --top-ports 100')
+        scanner.scan(ip, arguments='-sV -T3 --top-ports 100 --host-timeout 180s')
 
         port_cpes: Dict[int, List[str]] = {}
         try:
