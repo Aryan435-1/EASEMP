@@ -53,8 +53,8 @@
         "protocol": "tcp",
         "service_name": "https",
         "product": "Apache",
-        "version": "2.4.29",
-        "banner": "Apache/2.4.29 (Ubuntu)"
+        "version": "2.4.49",
+        "banner": "Apache/2.4.49 (Ubuntu)"
       }
     ]
   }

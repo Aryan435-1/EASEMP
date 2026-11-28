@@ -50,7 +50,7 @@
     "asset": "vpn01.lab.local",
     "port": 443,
     "product": "Apache",
-    "version": "2.4.29",
+    "version": "2.4.49",
     "status": "checked",
     "findings": [
       {

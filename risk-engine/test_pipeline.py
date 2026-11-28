@@ -86,7 +86,7 @@ def test_unknown_hostname_criticality_fallback() -> Tuple[bool, str]:
                         "protocol": "tcp",
                         "service_name": "https",
                         "product": "Apache",
-                        "version": "2.4.29",
+                        "version": "2.4.49",
                         "banner": "",
                     }
                 ],

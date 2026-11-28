@@ -54,7 +54,7 @@ MOCK_CVE_DB: Dict[str, List[Dict[str, Any]]] = {
             "known_exploited": False,
         }
     ],
-    "apache:2.4.29": [
+    "apache:2.4.49": [
         {
             "cve_id": "CVE-2021-41773",
             "cvss_score": 7.5,
