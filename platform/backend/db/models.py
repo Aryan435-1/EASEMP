@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for Asset and Finding entities."""
+"""SQLAlchemy ORM models for Asset, Finding, and Service entities."""
 
 from typing import List, Optional
 from sqlalchemy import Boolean, Column, Float, ForeignKey, Integer, String, UniqueConstraint
@@ -17,7 +17,10 @@ class Asset(Base):
         exposure (Optional[str]): Network exposure level ("internal" or "external").
         criticality (Optional[int]): Asset criticality score ranging from 0 to 10.
         dataset (str): Dataset label this asset belongs to (e.g. "sample" or "live").
+        vendor (Optional[str]): Hardware or system vendor.
+        role (Optional[str]): Operational role of the asset.
         findings (List[Finding]): One-to-many relationship with Finding records.
+        services (List[Service]): One-to-many relationship with Service records.
     """
 
     __tablename__ = "assets"
@@ -38,12 +41,55 @@ class Asset(Base):
     findings: Mapped[List["Finding"]] = relationship(
         "Finding", back_populates="asset", cascade="all, delete-orphan"
     )
+    services: Mapped[List["Service"]] = relationship(
+        "Service", back_populates="asset", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return (
             f"<Asset(id={self.id}, hostname='{self.hostname}', ip='{self.ip}', "
             f"exposure='{self.exposure}', criticality={self.criticality}, "
             f"dataset='{self.dataset}', vendor={self.vendor!r}, role={self.role!r})>"
+        )
+
+
+class Service(Base):
+    """SQLAlchemy ORM model representing a network service detected on an asset.
+
+    Attributes:
+        id (int): Primary key, autoincrementing unique identifier.
+        asset_id (int): Foreign key referencing Asset.id.
+        port (int): Port number on which the service is listening.
+        protocol (Optional[str]): Transport protocol (e.g., 'tcp', 'udp').
+        service_name (Optional[str]): Service name identified (e.g., 'http', 'ssh').
+        product (Optional[str]): Product name reported (e.g., 'nginx', 'OpenSSH').
+        version (Optional[str]): Version string reported by service banner or probe.
+        status (str): Coverage assessment status ('checked', 'unmatched', 'lookup_failed').
+        note (Optional[str]): Assessment coverage notes or reasons.
+        asset (Asset): Many-to-one relationship referencing the parent Asset model.
+    """
+
+    __tablename__ = "services"
+
+    id: Mapped[int] = Column(Integer, primary_key=True, autoincrement=True)
+    asset_id: Mapped[int] = Column(
+        Integer, ForeignKey("assets.id"), nullable=False, index=True
+    )
+    port: Mapped[int] = Column(Integer, nullable=False)
+    protocol: Mapped[Optional[str]] = Column(String, nullable=True)
+    service_name: Mapped[Optional[str]] = Column(String, nullable=True)
+    product: Mapped[Optional[str]] = Column(String, nullable=True)
+    version: Mapped[Optional[str]] = Column(String, nullable=True)
+    status: Mapped[str] = Column(String, nullable=False, default="checked")
+    note: Mapped[Optional[str]] = Column(String, nullable=True)
+
+    # Relationships
+    asset: Mapped["Asset"] = relationship("Asset", back_populates="services")
+
+    def __repr__(self) -> str:
+        return (
+            f"<Service(id={self.id}, asset_id={self.asset_id}, port={self.port}, "
+            f"service_name='{self.service_name}', status='{self.status}')>"
         )
 
 

@@ -1,67 +1,208 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import './App.css';
 import AttackSurfaceGraph from './AttackSurfaceGraph';
 
 /**
- * EEIP — Enterprise Attack Surface & Exposure Management Platform
- * Main React Dashboard Component (Premium SaaS Security Theme)
+ * EASEMP — Enterprise Attack Surface & Exposure Management Platform
+ * Main React Dashboard Component
  */
+
+// ============================================================
+// Helpers
+// ============================================================
+function riskColor(score) {
+  if (score == null || score === '' || score === '-') return 'var(--color-muted)';
+  const n = Number(score);
+  if (n >= 75) return 'var(--color-critical)';
+  if (n >= 50) return 'var(--color-high)';
+  if (n >= 25) return 'var(--color-medium)';
+  return 'var(--color-low)';
+}
+
+function RiskCell({ score }) {
+  if (score == null || score === 0 && score !== 0) return <span className="font-mono">-</span>;
+  if (score === 0 || score === '-') return <span className="font-mono" style={{ color: 'var(--color-dim)' }}>-</span>;
+  return <span className="font-mono" style={{ color: riskColor(score) }}>{score}</span>;
+}
+
+function SortIcon({ dir }) {
+  if (!dir) return <span className="sort-icon sort-icon-none">⇅</span>;
+  return <span className="sort-icon">{dir === 'asc' ? '↑' : '↓'}</span>;
+}
+
+// ============================================================
+// App
+// ============================================================
 function App() {
-  // =========================================================================
-  // 1. STATE MANAGEMENT
-  // =========================================================================
+  // ── State ────────────────────────────────────────────────
+  const [datasets, setDatasets] = useState([]);
   const [dataset, setDataset] = useState('sample');
   const [summary, setSummary] = useState(null);
   const [assets, setAssets] = useState([]);
+  const [services, setServices] = useState([]);
   const [findings, setFindings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);       // first-load skeleton
+  const [switching, setSwitching] = useState(false);  // dataset switch (no skeleton)
   const [error, setError] = useState(null);
 
-  // =========================================================================
-  // 2. DATA FETCHING
-  // =========================================================================
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+  // Findings filter / sort state
+  const [activePriorities, setActivePriorities] = useState({ critical: true, high: true, medium: true, low: true });
+  const [kevOnly, setKevOnly] = useState(false);
+  const [assetFilter, setAssetFilter] = useState('');
+  const [textSearch, setTextSearch] = useState('');
+  const [findingsSort, setFindingsSort] = useState({ col: 'risk', dir: 'desc' });
+  const [findingsShown, setFindingsShown] = useState(25);
 
-        const [summaryRes, assetsRes, findingsRes] = await Promise.all([
+  // Coverage filter state
+  const [coverageOnlyUnassessed, setCoverageOnlyUnassessed] = useState(false);
+
+  // ── 1. Fetch datasets on mount (runs exactly once) ───────
+  useEffect(() => {
+    let ignore = false;
+    const init = async () => {
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/datasets');
+        if (!res.ok) throw new Error('datasets failed');
+        const data = await res.json();
+        if (ignore) return;
+        const list = Array.isArray(data) ? data : [];
+        setDatasets(list);
+        const preferSample = list.find(d => d.name === 'sample' && d.available);
+        const firstAvail = list.find(d => d.available);
+        const chosen = preferSample ? 'sample' : (firstAvail ? firstAvail.name : '');
+        // Only update dataset when the chosen name actually differs
+        setDataset(prev => (chosen && prev !== chosen ? chosen : prev));
+      } catch (_err) {
+        // network error handled
+        if (!ignore) {
+          setError('Could not connect to backend');
+          setLoading(false);
+        }
+      }
+    };
+    init();
+    return () => { ignore = true; };
+  }, []); // exactly []
+
+  // ── 2. Fetch dashboard data when dataset changes ─────────
+  useEffect(() => {
+    if (!dataset) return; // skip when empty/null
+    let ignore = false;
+
+    const isFirst = summary === null;
+    if (isFirst) {
+      setLoading(true);
+    } else {
+      setSwitching(true);
+    }
+
+    const fetchAll = async () => {
+      try {
+        const [sumRes, aRes, svcRes, fRes] = await Promise.all([
           fetch(`http://127.0.0.1:8000/api/summary?dataset=${dataset}`),
           fetch(`http://127.0.0.1:8000/api/assets?dataset=${dataset}`),
-          fetch(`http://127.0.0.1:8000/api/findings?dataset=${dataset}`)
+          fetch(`http://127.0.0.1:8000/api/services?dataset=${dataset}`),
+          fetch(`http://127.0.0.1:8000/api/findings?dataset=${dataset}`),
         ]);
-
-        if (!summaryRes.ok || !assetsRes.ok || !findingsRes.ok) {
-          throw new Error('One or more backend API calls failed');
+        if (!sumRes.ok || !aRes.ok || !svcRes.ok || !fRes.ok) {
+          throw new Error('One or more API calls failed');
         }
-
-        const summaryData = await summaryRes.json();
-        const assetsData = await assetsRes.json();
-        const findingsData = await findingsRes.json();
-
-        setSummary(summaryData);
-        setAssets(assetsData);
-        setFindings(findingsData);
-      } catch (err) {
-        console.error('Error fetching backend data:', err);
-        setError('Could not connect to backend');
+        const [sumData, aData, svcData, fData] = await Promise.all([
+          sumRes.json(), aRes.json(), svcRes.json(), fRes.json()
+        ]);
+        if (ignore) return;
+        setSummary(sumData ?? null);
+        setAssets(Array.isArray(aData) ? aData : []);
+        setServices(Array.isArray(svcData) ? svcData : []);
+        setFindings(Array.isArray(fData) ? fData : []);
+        // reset filters when dataset changes
+        setActivePriorities({ critical: true, high: true, medium: true, low: true });
+        setKevOnly(false);
+        setAssetFilter('');
+        setTextSearch('');
+        setFindingsShown(25);
+        setCoverageOnlyUnassessed(false);
+      } catch (_err) {
+        // network error handled
+        if (!ignore) setError('Could not connect to backend');
       } finally {
-        setLoading(false);
+        if (!ignore) { setLoading(false); setSwitching(false); }
       }
     };
 
-    fetchDashboardData();
-  }, [dataset]);
+    fetchAll();
+    return () => { ignore = true; };
+  }, [dataset]); // exactly [dataset] — no other deps
 
   const handleDownloadReport = () => {
     window.open(`http://127.0.0.1:8000/api/report?dataset=${dataset}`, '_blank');
   };
 
-  // =========================================================================
-  // 3. CONDITIONAL RENDER: ERROR & SKELETON LOADING STATES
-  // =========================================================================
+  // ── Derived data (all hooks unconditionally before early returns) ──
+  const safeAssets = assets ?? [];
+  const safeServices = services ?? [];
+  const safeFindings = findings ?? [];
+  const safeDatasets = datasets ?? [];
+
+  const priorityCounts = useMemo(() => ({
+    critical: safeFindings.filter(f => (f?.priority ?? '').toLowerCase() === 'critical').length,
+    high:     safeFindings.filter(f => (f?.priority ?? '').toLowerCase() === 'high').length,
+    medium:   safeFindings.filter(f => (f?.priority ?? '').toLowerCase() === 'medium').length,
+    low:      safeFindings.filter(f => (f?.priority ?? '').toLowerCase() === 'low').length,
+  }), [safeFindings]);
+
+  const filteredFindings = useMemo(() => {
+    let list = safeFindings.filter(f => {
+      const p = (f?.priority ?? '').toLowerCase();
+      if (!activePriorities[p]) return false;
+      if (kevOnly && !f?.known_exploited) return false;
+      if (assetFilter && f?.asset !== assetFilter) return false;
+      if (textSearch) {
+        const q = textSearch.toLowerCase();
+        if (!(f?.cve_id ?? '').toLowerCase().includes(q) &&
+            !(f?.product ?? '').toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+
+    list = [...list].sort((a, b) => {
+      let va, vb;
+      if (findingsSort.col === 'cvss') {
+        va = a?.cvss_score ?? -1; vb = b?.cvss_score ?? -1;
+      } else if (findingsSort.col === 'confidence') {
+        va = a?.confidence ?? -1; vb = b?.confidence ?? -1;
+      } else {
+        va = a?.risk_score ?? -1; vb = b?.risk_score ?? -1;
+      }
+      return findingsSort.dir === 'asc' ? va - vb : vb - va;
+    });
+
+    return list;
+  }, [safeFindings, activePriorities, kevOnly, assetFilter, textSearch, findingsSort]);
+
+  const sortedServices = useMemo(() => {
+    const order = { unmatched: 0, lookup_failed: 1, checked: 2 };
+    return [...safeServices]
+      .filter(s => !coverageOnlyUnassessed || s?.status !== 'checked')
+      .sort((a, b) => {
+        const od = (order[a?.status] ?? 3) - (order[b?.status] ?? 3);
+        if (od !== 0) return od;
+        const aa = a?.asset ?? '';
+        const ba = b?.asset ?? '';
+        if (aa < ba) return -1;
+        if (aa > ba) return 1;
+        return (a?.port ?? 0) - (b?.port ?? 0);
+      });
+  }, [safeServices, coverageOnlyUnassessed]);
+
+  // unique assets for findings select
+  const uniqueAssets = useMemo(
+    () => [...new Set(safeFindings.map(f => f?.asset).filter(Boolean))].sort(),
+    [safeFindings]
+  );
+
+  // ── Error state ──────────────────────────────────────────
   if (error) {
     return (
       <div className="app-shell">
@@ -72,9 +213,8 @@ function App() {
     );
   }
 
-  // Show full-page skeleton only on the very first load (summary not yet received).
-  // On dataset switches the page stays mounted; data swaps in when the fetch settles.
-  if (summary === null && loading) {
+  // ── First-load skeleton ──────────────────────────────────
+  if (summary === null) {
     return (
       <div className="app-shell">
         <aside className="sidebar">
@@ -84,7 +224,6 @@ function App() {
               <svg className="logo-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.5">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              <span className="logo-text">EEIP</span>
             </div>
           </div>
         </aside>
@@ -104,29 +243,45 @@ function App() {
     );
   }
 
-  const isGraphDataReady = Boolean(assets && assets.length > 0 && findings);
-
-  // Prepare Recharts PieChart Data
+  // ── Derived display values ───────────────────────────────
   const pieData = [
-    { name: 'Critical', value: summary.critical_count ?? 0, color: '#ef4444' },
-    { name: 'High', value: summary.high_count ?? 0, color: '#f97316' },
-    { name: 'Medium', value: summary.medium_count ?? 0, color: '#eab308' },
-    { name: 'Low', value: summary.low_count ?? 0, color: '#22c55e' }
+    { name: 'Critical', value: summary?.critical_count ?? 0, color: '#ef4444' },
+    { name: 'High',     value: summary?.high_count     ?? 0, color: '#f97316' },
+    { name: 'Medium',   value: summary?.medium_count   ?? 0, color: '#eab308' },
+    { name: 'Low',      value: summary?.low_count      ?? 0, color: '#22c55e' },
   ];
 
-  // =========================================================================
-  // 4. MAIN DASHBOARD UI RENDER (SPACIOUS & PREMIUM SAAS THEME)
-  // =========================================================================
+  const notAssessedCount = (summary?.services_unmatched ?? 0) + (summary?.services_lookup_failed ?? 0);
+
+  const currentDatasetMeta = safeDatasets.find(d => d.name === dataset);
+  const datasetDescription = currentDatasetMeta?.description ?? '';
+  const isSample = dataset === 'sample';
+
+  const displayedFindings = filteredFindings.slice(0, findingsShown);
+
+  function toggleSort(col) {
+    setFindingsSort(prev =>
+      prev.col === col
+        ? { col, dir: prev.dir === 'desc' ? 'asc' : 'desc' }
+        : { col, dir: 'desc' }
+    );
+  }
+
+  function togglePriority(p) {
+    setActivePriorities(prev => ({ ...prev, [p]: !prev[p] }));
+  }
+
+  const isGraphDataReady = safeAssets.length > 0;
+
+  // ── Render ───────────────────────────────────────────────
   return (
-    <div className="app-shell">
-      {/* Fixed Left Sidebar (~240px) */}
+    <div className={`app-shell${switching ? ' switching' : ''}`}>
+
+      {/* ── Sidebar ── */}
       <aside className="sidebar">
         <div className="sidebar-top">
-          {/* User Avatar Placeholder & Platform Logo */}
           <div className="sidebar-header">
-            <div className="avatar-placeholder" title="Enterprise User Profile">
-              EP
-            </div>
+            <div className="avatar-placeholder" title="Enterprise User Profile">EP</div>
             <div className="sidebar-logo">
               <svg className="logo-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -157,6 +312,17 @@ function App() {
               </span>
               <span>Assets</span>
             </a>
+            <a href="#coverage" className="nav-item">
+              <span className="nav-icon-wrapper">
+                {/* clipboard-check icon */}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                  <rect x="9" y="3" width="6" height="4" rx="1"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+              </span>
+              <span>Coverage</span>
+            </a>
             <a href="#topology" className="nav-item">
               <span className="nav-icon-wrapper">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -181,46 +347,44 @@ function App() {
             </a>
           </nav>
         </div>
-
       </aside>
 
-      {/* Main Content Scroll Area */}
+      {/* ── Main content ── */}
       <main className="main-content">
-        {/* Top Bar Row (Dashboard title, View selector & Download Pill Button) */}
+
+        {/* ── Top bar ── */}
         <div className="top-bar-row">
           <div className="top-bar-left">
             <h1 className="dashboard-title">Dashboard</h1>
-            <div className="view-breadcrumb">
-              <span>Current View / EEIP Default</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </div>
-            <span className="status-badge">
-              <span className="pulse-dot"></span>
-              LIVE
-            </span>
 
-            {/* Dataset segmented toggle */}
+            {/* Dataset pill segmented control */}
             <div className="dataset-toggle" role="group" aria-label="Select dataset">
-              <button
-                className={`dataset-toggle-btn${dataset === 'sample' ? ' dataset-toggle-active' : ''}`}
-                aria-pressed={dataset === 'sample'}
-                onClick={() => setDataset('sample')}
-              >
-                Sample data
-              </button>
-              <button
-                className={`dataset-toggle-btn${dataset === 'live' ? ' dataset-toggle-active' : ''}`}
-                aria-pressed={dataset === 'live'}
-                onClick={() => setDataset('live')}
-              >
-                Live scan
-              </button>
+              {datasets.length > 0 ? datasets.map(ds => (
+                <button
+                  key={ds.name}
+                  className={`dataset-toggle-btn${dataset === ds.name ? ' dataset-toggle-active' : ''}`}
+                  aria-pressed={dataset === ds.name}
+                  disabled={!ds.available}
+                  title={!ds.available ? 'Not available on this machine' : ds.label}
+                  onClick={() => ds.available && setDataset(ds.name)}
+                >
+                  {ds.label}
+                </button>
+              )) : (
+                <>
+                  <button className={`dataset-toggle-btn${dataset === 'sample' ? ' dataset-toggle-active' : ''}`} onClick={() => setDataset('sample')}>Sample data</button>
+                  <button className={`dataset-toggle-btn${dataset === 'live' ? ' dataset-toggle-active' : ''}`} onClick={() => setDataset('live')}>Live scan</button>
+                </>
+              )}
             </div>
-            <span className="dataset-caption">
-              {dataset === 'live' ? 'Real scan of scanme.nmap.org' : 'Simulated lab data'}
-            </span>
+
+            <span className="dataset-caption">{datasetDescription}</span>
+
+            {isSample ? (
+              <span className="badge badge-simulated">SIMULATED DATA</span>
+            ) : (
+              <span className="badge badge-real-scan">REAL SCAN</span>
+            )}
           </div>
 
           <div className="top-bar-right">
@@ -235,9 +399,8 @@ function App() {
           </div>
         </div>
 
-        {/* 4 Summary Cards in a Row (Rounded 2xl, Soft Tinted Icon Badges & Colored Shadows) */}
+        {/* ── Overview: priority cards ── */}
         <section id="overview" className="summary-cards-section">
-          {/* Critical Card */}
           <div className="card card-critical premium-card">
             <div className="card-top-row">
               <div className="icon-badge icon-badge-critical">
@@ -249,12 +412,9 @@ function App() {
               </div>
               <span className="card-title">Critical</span>
             </div>
-            <span className="card-value" style={{ color: '#ef4444' }}>
-              {summary.critical_count ?? 0}
-            </span>
+            <span className="card-value" style={{ color: '#ef4444' }}>{summary?.critical_count ?? 0}</span>
           </div>
 
-          {/* High Card */}
           <div className="card card-high premium-card">
             <div className="card-top-row">
               <div className="icon-badge icon-badge-high">
@@ -266,12 +426,9 @@ function App() {
               </div>
               <span className="card-title">High</span>
             </div>
-            <span className="card-value" style={{ color: '#f97316' }}>
-              {summary.high_count ?? 0}
-            </span>
+            <span className="card-value" style={{ color: '#f97316' }}>{summary?.high_count ?? 0}</span>
           </div>
 
-          {/* Medium Card */}
           <div className="card card-medium premium-card">
             <div className="card-top-row">
               <div className="icon-badge icon-badge-medium">
@@ -283,12 +440,9 @@ function App() {
               </div>
               <span className="card-title">Medium</span>
             </div>
-            <span className="card-value" style={{ color: '#eab308' }}>
-              {summary.medium_count ?? 0}
-            </span>
+            <span className="card-value" style={{ color: '#eab308' }}>{summary?.medium_count ?? 0}</span>
           </div>
 
-          {/* Low Card */}
           <div className="card card-low premium-card">
             <div className="card-top-row">
               <div className="icon-badge icon-badge-low">
@@ -299,34 +453,22 @@ function App() {
               </div>
               <span className="card-title">Low</span>
             </div>
-            <span className="card-value" style={{ color: '#22c55e' }}>
-              {summary.low_count ?? 0}
-            </span>
+            <span className="card-value" style={{ color: '#22c55e' }}>{summary?.low_count ?? 0}</span>
           </div>
         </section>
 
-        {/* Recharts Donut Chart Section: "Findings by Severity" */}
+        {/* ── Overview: donut chart ── */}
         <section className="dashboard-section">
           <div className="donut-chart-card premium-card">
             <div className="donut-card-header">
               <h2>Findings by Severity</h2>
               <span className="section-description">Distribution of vulnerabilities across risk levels</span>
             </div>
-
             <div className="donut-content-layout">
-              {/* Donut Chart with Centered Overlay */}
               <div className="donut-chart-wrapper">
                 <ResponsiveContainer width="100%" height={220}>
                   <PieChart>
-                    <Pie
-                      data={pieData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={65}
-                      outerRadius={90}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
+                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={65} outerRadius={90} paddingAngle={4} dataKey="value">
                       {pieData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} stroke="#1e293b" strokeWidth={2} />
                       ))}
@@ -334,14 +476,12 @@ function App() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="donut-center-label">
-                  <span className="donut-total-count">{summary.total_findings ?? 0}</span>
+                  <span className="donut-total-count">{summary?.total_findings ?? 0}</span>
                   <span className="donut-total-text">Total</span>
                 </div>
               </div>
-
-              {/* Donut Chart Severity Breakdown Legend */}
               <div className="donut-legend-grid">
-                {pieData.map((item) => (
+                {pieData.map(item => (
                   <div key={item.name} className="donut-legend-item">
                     <span className="donut-legend-dot" style={{ backgroundColor: item.color }}></span>
                     <span className="donut-legend-name">{item.name}</span>
@@ -353,7 +493,33 @@ function App() {
           </div>
         </section>
 
-        {/* Asset Inventory Section */}
+        {/* ── Overview: KPI row ── */}
+        <section className="kpi-row">
+          <div className="kpi-card premium-card">
+            <span className="kpi-label">Assets</span>
+            <span className="kpi-value">{summary?.total_assets ?? 0}</span>
+          </div>
+          <div className="kpi-card premium-card">
+            <span className="kpi-label">Services</span>
+            <span className="kpi-value">{summary?.total_services ?? 0}</span>
+          </div>
+          <div className="kpi-card premium-card">
+            <span className="kpi-label">Known exploited</span>
+            <span className="kpi-value" style={{ color: notAssessedCount > 0 ? 'var(--color-critical)' : undefined }}>
+              {summary?.known_exploited_count ?? 0}
+            </span>
+            <span className="kpi-sublabel">in the CISA KEV catalog</span>
+          </div>
+          <div className="kpi-card premium-card">
+            <span className="kpi-label">Not assessed</span>
+            <span className="kpi-value" style={{ color: notAssessedCount > 0 ? 'var(--color-medium)' : undefined }}>
+              {notAssessedCount}
+            </span>
+            <span className="kpi-sublabel">services we could not check</span>
+          </div>
+        </section>
+
+        {/* ── Assets section ── */}
         <section id="assets" className="dashboard-section">
           <div className="section-header-block">
             <div className="section-title-row">
@@ -368,9 +534,7 @@ function App() {
                 <h2>Asset Inventory</h2>
               </div>
             </div>
-            <p className="section-description">
-              All discovered assets within the authorized scan scope
-            </p>
+            <p className="section-description">All discovered assets within the authorized scan scope</p>
           </div>
 
           <div className="table-responsive premium-card">
@@ -379,37 +543,129 @@ function App() {
                 <tr>
                   <th>Hostname</th>
                   <th>IP</th>
+                  <th>Vendor</th>
                   <th>Exposure</th>
+                  <th>Role</th>
                   <th>Criticality</th>
+                  <th>Services</th>
                   <th>Findings</th>
+                  <th>Max risk</th>
                 </tr>
               </thead>
               <tbody>
-                {assets && assets.length > 0 ? (
-                  assets.map((asset) => (
-                    <tr key={asset.id || asset.hostname}>
+                {assets.length > 0 ? assets.map(asset => {
+                  const hasFindings = asset.finding_count > 0;
+                  return (
+                    <tr key={asset.id ?? asset.hostname}>
                       <td className="font-mono">{asset.hostname}</td>
-                      <td className="font-mono">{asset.ip}</td>
+                      <td className="font-mono">{asset.ip ?? '—'}</td>
+                      <td>{asset.vendor ?? <span style={{ color: 'var(--color-dim)' }}>—</span>}</td>
                       <td>
-                        <span className={`badge badge-exposure badge-${String(asset.exposure || '').toLowerCase()}`}>
+                        <span className={`badge badge-exposure badge-${String(asset.exposure ?? '').toLowerCase()}`}>
                           {asset.exposure}
                         </span>
                       </td>
-                      <td>{asset.criticality}</td>
+                      <td>
+                        {String(asset.role ?? '').toLowerCase() === 'gateway' ? (
+                          <span className="badge badge-role-gateway">Gateway</span>
+                        ) : null}
+                      </td>
+                      <td className="font-mono">{asset.criticality}</td>
+                      <td className="font-mono">{asset.service_count ?? '—'}</td>
                       <td className="font-mono">{asset.finding_count}</td>
+                      <td>
+                        {hasFindings
+                          ? <span className="font-mono" style={{ color: riskColor(asset.max_risk) }}>{asset.max_risk}</span>
+                          : <span style={{ color: 'var(--color-dim)' }}>—</span>}
+                      </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="5" className="no-data">No assets found</td>
-                  </tr>
+                  );
+                }) : (
+                  <tr><td colSpan="9" className="no-data">No assets found</td></tr>
                 )}
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* Attack Surface Graph Section */}
+        {/* ── Coverage section ── */}
+        <section id="coverage" className="dashboard-section">
+          <div className="section-header-block">
+            <div className="section-title-row">
+              <svg className="section-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+              <div>
+                <span className="section-label">ASSESSMENT</span>
+                <h2>Service coverage</h2>
+              </div>
+            </div>
+            <p className="section-description">
+              Services marked <strong>Not assessed</strong> had no exact version or CPE to look up. They are not necessarily safe.
+            </p>
+          </div>
+
+          <div className="coverage-controls">
+            <label className="coverage-checkbox-label">
+              <input
+                type="checkbox"
+                checked={coverageOnlyUnassessed}
+                onChange={e => setCoverageOnlyUnassessed(e.target.checked)}
+              />
+              Show only not assessed
+            </label>
+          </div>
+
+          <div className="table-responsive premium-card">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Port</th>
+                  <th>Service</th>
+                  <th>Findings</th>
+                  <th>Max risk</th>
+                  <th>Status</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedServices.length > 0 ? sortedServices.map(svc => {
+                  const serviceLabel = [svc.product, svc.version].filter(Boolean).join(' ') || svc.service_name || '—';
+                  const statusPillClass =
+                    svc.status === 'checked' ? 'badge-status-checked' :
+                    svc.status === 'lookup_failed' ? 'badge-status-failed' :
+                    'badge-status-unmatched';
+                  const statusLabel =
+                    svc.status === 'checked' ? 'Assessed' :
+                    svc.status === 'lookup_failed' ? 'Lookup failed' :
+                    'Not assessed';
+                  return (
+                    <tr key={svc.id}>
+                      <td className="font-mono">{svc.asset}</td>
+                      <td className="font-mono">{svc.port}</td>
+                      <td>{serviceLabel}</td>
+                      <td className="font-mono">{svc.finding_count}</td>
+                      <td>
+                        {svc.max_risk_score > 0
+                          ? <span className="font-mono" style={{ color: riskColor(svc.max_risk_score) }}>{svc.max_risk_score}</span>
+                          : <span style={{ color: 'var(--color-dim)' }}>—</span>}
+                      </td>
+                      <td><span className={`badge ${statusPillClass}`}>{statusLabel}</span></td>
+                      <td className="note-cell" title={svc.note ?? ''}>{svc.note ?? ''}</td>
+                    </tr>
+                  );
+                }) : (
+                  <tr><td colSpan="7" className="no-data">No services found</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* ── Topology section ── */}
         <section id="topology" className="dashboard-section">
           <div className="section-header-block">
             <div className="section-title-row">
@@ -425,19 +681,16 @@ function App() {
                 <h2>Attack Surface Graph</h2>
               </div>
             </div>
-            <p className="section-description">
-              Interactive visual map of attack paths and entry-point exposure topology
-            </p>
+            <p className="section-description">Interactive visual map of attack paths and entry-point exposure topology</p>
           </div>
-
           {isGraphDataReady ? (
-            <AttackSurfaceGraph assets={assets} findings={findings} />
+            <AttackSurfaceGraph assets={assets} services={services} findings={findings} />
           ) : (
             <div className="no-data premium-card">Graph data loading...</div>
           )}
         </section>
 
-        {/* Findings Section */}
+        {/* ── Findings section ── */}
         <section id="findings" className="dashboard-section">
           <div className="section-header-block">
             <div className="section-title-row">
@@ -451,12 +704,58 @@ function App() {
                 <h2>Findings</h2>
               </div>
             </div>
-            <p className="section-description">
-              Identified vulnerabilities, misconfigurations, and risk prioritization scores
-            </p>
+            <p className="section-description">Identified vulnerabilities, misconfigurations, and risk prioritization scores</p>
           </div>
 
-          <div className="table-responsive premium-card">
+          {/* Filter controls */}
+          <div className="findings-controls">
+            {/* Priority chips */}
+            <div className="priority-chips">
+              {['critical','high','medium','low'].map(p => (
+                <button
+                  key={p}
+                  className={`priority-chip priority-chip-${p}${activePriorities[p] ? ' priority-chip-active' : ''}`}
+                  onClick={() => togglePriority(p)}
+                  title={`Toggle ${p}`}
+                >
+                  {p.charAt(0).toUpperCase() + p.slice(1)} <span className="chip-count">{priorityCounts[p]}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* KEV toggle */}
+            <label className="kev-toggle-label">
+              <input type="checkbox" checked={kevOnly} onChange={e => setKevOnly(e.target.checked)} />
+              Known exploited only
+            </label>
+
+            {/* Asset select (only when >1 unique asset) */}
+            {uniqueAssets.length > 1 && (
+              <select
+                className="findings-asset-select"
+                value={assetFilter}
+                onChange={e => setAssetFilter(e.target.value)}
+              >
+                <option value="">All assets</option>
+                {uniqueAssets.map(a => <option key={a} value={a}>{a}</option>)}
+              </select>
+            )}
+
+            {/* Text search */}
+            <input
+              className="findings-search"
+              type="text"
+              placeholder="Search CVE or product…"
+              value={textSearch}
+              onChange={e => setTextSearch(e.target.value)}
+            />
+          </div>
+
+          <span className="findings-count-line">
+            Showing {displayedFindings.length} of {filteredFindings.length} findings
+          </span>
+
+          <div className="table-responsive-noscroll premium-card">
             <table className="dashboard-table">
               <thead>
                 <tr>
@@ -464,42 +763,79 @@ function App() {
                   <th>Port</th>
                   <th>Product/Version</th>
                   <th>CVE</th>
-                  <th>Risk Score</th>
+                  <th className="sortable-th" onClick={() => toggleSort('cvss')}>
+                    CVSS <SortIcon dir={findingsSort.col === 'cvss' ? findingsSort.dir : null} />
+                  </th>
+                  <th className="sortable-th" onClick={() => toggleSort('risk')}>
+                    Risk <SortIcon dir={findingsSort.col === 'risk' ? findingsSort.dir : null} />
+                  </th>
                   <th>Priority</th>
+                  <th className="sortable-th" onClick={() => toggleSort('confidence')}>
+                    Confidence <SortIcon dir={findingsSort.col === 'confidence' ? findingsSort.dir : null} />
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {findings && findings.length > 0 ? (
-                  findings.map((finding) => {
-                    const isCritical = String(finding.priority || '').toLowerCase() === 'critical';
-                    return (
-                      <tr key={finding.id} className={isCritical ? 'row-critical' : ''}>
-                        <td className="font-mono">{finding.asset}</td>
-                        <td className="font-mono">{finding.port}</td>
-                        <td>{`${finding.product || ''} ${finding.version || ''}`.trim()}</td>
-                        <td className="font-mono">{finding.cve_id}</td>
-                        <td className="font-mono">{finding.risk_score}</td>
-                        <td>
-                          <span className={`badge badge-priority badge-${String(finding.priority || '').toLowerCase()}`}>
-                            {finding.priority}
+                {displayedFindings.length > 0 ? displayedFindings.map(f => {
+                  const isCritical = String(f.priority ?? '').toLowerCase() === 'critical';
+                  const confPct = f.confidence != null ? Math.round(f.confidence * 100) : null;
+                  const confidenceTip = "Lower confidence: the match uses the upstream version only, and distributions such as Ubuntu backport security fixes, so this CVE may already be patched.";
+                  return (
+                    <tr key={f.id} className={isCritical ? 'row-critical' : ''}>
+                      <td className="font-mono">{f.asset}</td>
+                      <td className="font-mono">{f.port}</td>
+                      <td>{`${f.product ?? ''} ${f.version ?? ''}`.trim() || '—'}</td>
+                      <td>
+                        <span className="cve-cell">
+                          {f.cve_id ? (
+                            <a href={`https://nvd.nist.gov/vuln/detail/${f.cve_id}`} target="_blank" rel="noopener noreferrer" className="cve-link">
+                              {f.cve_id}
+                            </a>
+                          ) : '—'}
+                          {f.known_exploited && <span className="badge badge-kev">KEV</span>}
+                        </span>
+                      </td>
+                      <td className="font-mono">{f.cvss_score ?? '—'}</td>
+                      <td>
+                        <span className="font-mono" style={{ color: riskColor(f.risk_score) }}>
+                          {f.risk_score ?? '—'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`badge badge-priority badge-${String(f.priority ?? '').toLowerCase()}`}>
+                          {f.priority}
+                        </span>
+                      </td>
+                      <td>
+                        {confPct != null ? (
+                          <span
+                            className="font-mono"
+                            title={confPct < 100 ? confidenceTip : undefined}
+                            style={{ cursor: confPct < 100 ? 'help' : undefined }}
+                          >
+                            {confPct}%
                           </span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan="6" className="no-data">No findings available</td>
-                  </tr>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  );
+                }) : (
+                  <tr><td colSpan="8" className="no-data">No findings match the current filters</td></tr>
                 )}
               </tbody>
             </table>
           </div>
+
+          {filteredFindings.length > findingsShown && (
+            <button className="show-more-btn" onClick={() => setFindingsShown(n => n + 25)}>
+              Show 25 more
+            </button>
+          )}
         </section>
 
-        {/* Dashboard Footer */}
+        {/* ── Footer ── */}
         <footer className="dashboard-footer">
-          <p>Generated by EEIP — Enterprise Attack Surface & Exposure Management Platform</p>
+          <p>Generated by EASEMP — Enterprise Attack Surface &amp; Exposure Management Platform</p>
         </footer>
       </main>
     </div>
