@@ -158,6 +158,11 @@ if __name__ == "__main__":
             "output": repo_root / "risk-engine" / "findings_output_live.json",
             "cve_source": "nvd",
         },
+        "lab": {
+            "input": repo_root / "private" / "lab_recon_output.json",
+            "output": repo_root / "private" / "lab_findings_output.json",
+            "cve_source": "nvd",
+        },
         "home": {
             "input": repo_root / "private" / "home_recon_output.json",
             "output": repo_root / "private" / "home_findings_output.json",

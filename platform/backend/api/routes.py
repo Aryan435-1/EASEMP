@@ -28,6 +28,11 @@ DATASET_METADATA: List[Dict[str, str]] = [
         "description": "Real scan of scanme.nmap.org",
     },
     {
+        "name": "lab",
+        "label": "Lab VM",
+        "description": "Scan of a deliberately vulnerable lab VM (Metasploitable 2)",
+    },
+    {
         "name": "home",
         "label": "Home network",
         "description": "Scan of your own network",

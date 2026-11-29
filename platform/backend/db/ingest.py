@@ -51,6 +51,11 @@ def ingest_data() -> None:
             repo_root / "risk-engine" / "findings_output_live.json",
         ),
         (
+            "lab",
+            repo_root / "private" / "lab_recon_output.json",
+            repo_root / "private" / "lab_findings_output.json",
+        ),
+        (
             "home",
             repo_root / "private" / "home_recon_output.json",
             repo_root / "private" / "home_findings_output.json",
