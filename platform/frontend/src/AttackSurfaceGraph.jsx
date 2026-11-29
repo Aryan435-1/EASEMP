@@ -310,7 +310,7 @@ function AttackSurfaceGraph({ assets = [], services = [], findings = [] }) {
           const isSelected = node.hostname === selectedHostname;
           const exposureLabel = String(node.exposure || 'internal');
           const exposureTag = `[${exposureLabel.charAt(0).toUpperCase() + exposureLabel.slice(1).toLowerCase()}]`;
-          const tooltip = `${node.hostname} - ${node.findingCount} findings, max risk ${node.maxRisk}, ${node.serviceCount} services (${node.notAssessedCount} not assessed)`;
+          const tooltip = `${node.hostname} - ${node.findingCount} ${node.findingCount === 1 ? 'finding' : 'findings'}, max risk ${node.maxRisk}, ${node.serviceCount} ${node.serviceCount === 1 ? 'service' : 'services'} (${node.notAssessedCount} not assessed)`;
 
           return (
             <g
@@ -512,7 +512,7 @@ function AttackSurfaceGraph({ assets = [], services = [], findings = [] }) {
                 } else if (svc.status !== 'checked') {
                   subtitle = 'not assessed';
                 } else {
-                  subtitle = `${svc.findingCount} findings - max ${svc.maxRisk}`;
+                  subtitle = `${svc.findingCount} ${svc.findingCount === 1 ? 'finding' : 'findings'} - max ${svc.maxRisk}`;
                 }
 
                 return (

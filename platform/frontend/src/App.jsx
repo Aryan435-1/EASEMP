@@ -515,7 +515,7 @@ function App() {
             <span className="kpi-value" style={{ color: notAssessedCount > 0 ? 'var(--color-medium)' : undefined }}>
               {notAssessedCount}
             </span>
-            <span className="kpi-sublabel">services we could not check</span>
+            <span className="kpi-sublabel">{notAssessedCount === 1 ? 'service' : 'services'} we could not check</span>
           </div>
         </section>
 
@@ -752,7 +752,7 @@ function App() {
           </div>
 
           <span className="findings-count-line">
-            Showing {displayedFindings.length} of {filteredFindings.length} findings
+            Showing {displayedFindings.length} of {filteredFindings.length} {filteredFindings.length === 1 ? 'finding' : 'findings'}
           </span>
 
           <div className="table-responsive-noscroll premium-card">
@@ -788,9 +788,28 @@ function App() {
                       <td>
                         <span className="cve-cell">
                           {f.cve_id ? (
-                            <a href={`https://nvd.nist.gov/vuln/detail/${f.cve_id}`} target="_blank" rel="noopener noreferrer" className="cve-link">
-                              {f.cve_id}
-                            </a>
+                            /^CVE-\d{4}-\d{4,}$/.test(f.cve_id) ? (
+                              <a href={`https://nvd.nist.gov/vuln/detail/${f.cve_id}`} target="_blank" rel="noopener noreferrer" className="cve-link">
+                                {f.cve_id}
+                              </a>
+                            ) : (
+                              <>
+                                <span className="font-mono">{f.cve_id}</span>
+                                <span
+                                  className="badge"
+                                  title="Rule-based check, not a CVE"
+                                  style={{
+                                    background: 'rgba(148, 163, 184, 0.15)',
+                                    color: '#94a3b8',
+                                    border: '1px solid rgba(148, 163, 184, 0.35)',
+                                    fontSize: '0.65rem',
+                                    padding: '2px 6px',
+                                  }}
+                                >
+                                  RULE
+                                </span>
+                              </>
+                            )
                           ) : '—'}
                           {f.known_exploited && <span className="badge badge-kev">KEV</span>}
                         </span>
