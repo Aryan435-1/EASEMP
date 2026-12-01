@@ -506,13 +506,20 @@ function AttackSurfaceGraph({ assets = [], services = [], findings = [] }) {
             >
               {selectedServices.map((svc, idx) => {
                 const title = `${svc.port} ${svc.product || svc.service_name || 'unknown'}`;
+                const findingWord = svc.findingCount === 1 ? 'finding' : 'findings';
                 let subtitle;
                 if (svc.status === 'lookup_failed') {
-                  subtitle = 'lookup failed';
+                  subtitle =
+                    svc.findingCount > 0
+                      ? `${svc.findingCount} ${findingWord} - lookup failed`
+                      : 'lookup failed';
                 } else if (svc.status !== 'checked') {
-                  subtitle = 'not assessed';
+                  subtitle =
+                    svc.findingCount > 0
+                      ? `${svc.findingCount} ${findingWord} - CVE lookup not possible`
+                      : 'not assessed';
                 } else {
-                  subtitle = `${svc.findingCount} ${svc.findingCount === 1 ? 'finding' : 'findings'} - max ${svc.maxRisk}`;
+                  subtitle = `${svc.findingCount} ${findingWord} - max ${svc.maxRisk}`;
                 }
 
                 return (

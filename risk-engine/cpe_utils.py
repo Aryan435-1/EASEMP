@@ -46,7 +46,7 @@ PRODUCT_CPE_MAP: dict[str, list[tuple[str, str]]] = {
     "postgresql db": [("postgresql", "postgresql")],
     "openssl": [("openssl", "openssl")],
     "proftpd": [("proftpd", "proftpd")],
-    "vsftpd": [("beasts", "vsftpd")],
+    "vsftpd": [("vsftpd_project", "vsftpd"), ("beasts", "vsftpd")],
     "lighttpd": [("lighttpd", "lighttpd")],
     "samba smbd": [("samba", "samba")],
     "exim smtpd": [("exim", "exim")],
@@ -123,18 +123,36 @@ def has_distro_suffix(version: str) -> bool:
 
 def candidate_cpes(cpe23: str) -> list[str]:
     """Generate ordered, de-duplicated candidate CPE 2.3 spellings to try."""
-    results: list[str] = [cpe23]
+    base_list: list[str] = [cpe23]
     parts = cpe23.split(":")
-    if len(parts) == 13 and parts[6] == "*":
+    if len(parts) == 13:
         version = parts[5]
-        match = _OPENSSH_PATCH_RE.match(version)
-        if match:
-            alt_parts = list(parts)
-            alt_parts[5] = match.group(1)
-            alt_parts[6] = match.group(2)
-            alt_cpe = ":".join(alt_parts)
-            if alt_cpe not in results:
-                results.append(alt_cpe)
+        if version not in ("", "*", "-"):
+            cleaned = clean_version(version)
+            if cleaned and cleaned != version:
+                cleaned_parts = list(parts)
+                cleaned_parts[5] = cleaned
+                base_list.append(":".join(cleaned_parts))
+
+    results: list[str] = []
+    seen: set[str] = set()
+
+    def _add(item: str) -> None:
+        if item not in seen:
+            seen.add(item)
+            results.append(item)
+
+    for cand in base_list:
+        _add(cand)
+        cparts = cand.split(":")
+        if len(cparts) == 13 and cparts[6] == "*":
+            match = _OPENSSH_PATCH_RE.match(cparts[5])
+            if match:
+                alt_parts = list(cparts)
+                alt_parts[5] = match.group(1)
+                alt_parts[6] = match.group(2)
+                _add(":".join(alt_parts))
+
     return results
 
 

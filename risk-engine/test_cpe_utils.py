@@ -82,6 +82,13 @@ def test_candidate_cpes_expansion() -> Tuple[bool, str]:
         apache_candidates = candidate_cpes(apache_input)
         assert len(apache_candidates) == 1, f"Expected 1 Apache candidate, got {len(apache_candidates)}"
         assert apache_candidates == [apache_input]
+
+        mysql_input = "cpe:2.3:a:mysql:mysql:5.0.51a-3ubuntu5:*:*:*:*:*:*:*"
+        mysql_candidates = candidate_cpes(mysql_input)
+        mysql_plain = "cpe:2.3:a:mysql:mysql:5.0.51a:*:*:*:*:*:*:*"
+        assert mysql_plain in mysql_candidates, (
+            f"Expected {mysql_plain!r} in {mysql_candidates!r}"
+        )
         return True, f"PASS: {desc}"
     except Exception as e:
         return False, f"FAIL: {desc} - {e}"
@@ -191,6 +198,17 @@ def test_cpe_version_is_specific() -> Tuple[bool, str]:
         return False, f"FAIL: {desc} - {e}"
 
 
+def test_candidates_from_name_vsftpd() -> Tuple[bool, str]:
+    desc = "candidates_from_name('vsftpd', '2.3.4') contains the beasts vsftpd 2.3 string"
+    try:
+        candidates = candidates_from_name("vsftpd", "2.3.4")
+        expected_cpe = "cpe:2.3:a:beasts:vsftpd:2.3.4:*:*:*:*:*:*:*"
+        assert expected_cpe in candidates, f"Expected {expected_cpe!r} in {candidates!r}"
+        return True, f"PASS: {desc}"
+    except Exception as e:
+        return False, f"FAIL: {desc} - {e}"
+
+
 def run_all_tests():
     tests = [
         test_cpe22_to_cpe23_conversions,
@@ -200,6 +218,7 @@ def run_all_tests():
         test_has_distro_suffix,
         test_candidates_from_name_known_product,
         test_candidates_from_name_unknown_product,
+        test_candidates_from_name_vsftpd,
         test_cpe_cache_key_split_spelling,
         test_is_specific_version,
         test_cpe_version_is_specific,

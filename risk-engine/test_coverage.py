@@ -9,6 +9,8 @@ Tests honest coverage reporting across different service input cases:
    -> 1 AssetFindings, coverage list has 2 entries, both 'checked'.
 """
 
+import sys
+import types
 from typing import Tuple
 
 from cve_correlation import correlate_service
@@ -126,6 +128,61 @@ def test_process_recon_output_coverage() -> Tuple[bool, str]:
         return False, f"FAIL: {desc} - {e}"
 
 
+def test_vsftpd_beasts_name_mapping_fallback() -> Tuple[bool, str]:
+    """Test NVD mode tries name-mapped 'beasts:vsftpd' even when Nmap supplies 'vsftpd:vsftpd'."""
+    desc = "vsftpd 2.3.4 with Nmap CPE still matches beasts:vsftpd via name mapping"
+    prev_cache = sys.modules.get("nvd_cache")
+    prev_client = sys.modules.get("nvd_client")
+    try:
+        fake_cache = types.ModuleType("nvd_cache")
+        fake_cache.get_cached_cves = lambda _prod, _ver: None
+        fake_cache.store_cves_in_cache = lambda _prod, _ver, _cves: None
+
+        fake_client = types.ModuleType("nvd_client")
+
+        class FakeNVDError(Exception):
+            pass
+
+        def fake_fetch(cpe23: str) -> list[dict]:
+            if ":beasts:vsftpd:" in cpe23:
+                return [
+                    {
+                        "cve_id": "CVE-2011-2523",
+                        "cvss_score": 10.0,
+                        "severity": "Critical",
+                        "known_exploited": True,
+                    }
+                ]
+            return []
+
+        fake_client.NVDError = FakeNVDError
+        fake_client.fetch_cves_for_cpe = fake_fetch
+
+        sys.modules["nvd_cache"] = fake_cache
+        sys.modules["nvd_client"] = fake_client
+
+        corr = correlate_service(
+            "vsftpd", "2.3.4", ["cpe:/a:vsftpd:vsftpd:2.3.4"], "nvd"
+        )
+        assert corr.status == "checked", f"Expected status 'checked', got {corr.status!r}"
+        assert len(corr.findings) == 1, f"Expected 1 finding, got {len(corr.findings)}"
+        assert corr.findings[0].cve_id == "CVE-2011-2523", (
+            f"Expected CVE-2011-2523, got {corr.findings[0].cve_id!r}"
+        )
+        return True, f"PASS: {desc}"
+    except Exception as e:
+        return False, f"FAIL: {desc} - {e}"
+    finally:
+        if prev_cache is None:
+            sys.modules.pop("nvd_cache", None)
+        else:
+            sys.modules["nvd_cache"] = prev_cache
+        if prev_client is None:
+            sys.modules.pop("nvd_client", None)
+        else:
+            sys.modules["nvd_client"] = prev_client
+
+
 def run_all_tests():
     tests = [
         test_postgresql_wildcard_cpe_unmatched,
@@ -133,6 +190,7 @@ def run_all_tests():
         test_version_range_unmatched,
         test_mock_mode_checked_with_finding,
         test_process_recon_output_coverage,
+        test_vsftpd_beasts_name_mapping_fallback,
     ]
 
     passed_count = 0

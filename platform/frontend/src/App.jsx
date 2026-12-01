@@ -638,10 +638,15 @@ function App() {
                     svc.status === 'checked' ? 'badge-status-checked' :
                     svc.status === 'lookup_failed' ? 'badge-status-failed' :
                     'badge-status-unmatched';
+                  const findingCount = svc.finding_count ?? 0;
+                  const findingWord = findingCount === 1 ? 'finding' : 'findings';
                   const statusLabel =
                     svc.status === 'checked' ? 'Assessed' :
-                    svc.status === 'lookup_failed' ? 'Lookup failed' :
-                    'Not assessed';
+                    svc.status === 'lookup_failed'
+                      ? (findingCount > 0 ? `${findingCount} ${findingWord} - lookup failed` : 'Lookup failed') :
+                    (findingCount > 0 ? `${findingCount} ${findingWord} - CVE lookup not possible` : 'Not assessed');
+                  const statusTooltip =
+                    'Assessed = a CVE lookup was possible. Not assessed = no exact version or CPE to look up; rule-based checks still ran.';
                   return (
                     <tr key={svc.id}>
                       <td className="font-mono">{svc.asset}</td>
@@ -653,7 +658,7 @@ function App() {
                           ? <span className="font-mono" style={{ color: riskColor(svc.max_risk_score) }}>{svc.max_risk_score}</span>
                           : <span style={{ color: 'var(--color-dim)' }}>—</span>}
                       </td>
-                      <td><span className={`badge ${statusPillClass}`}>{statusLabel}</span></td>
+                      <td><span className={`badge ${statusPillClass}`} title={statusTooltip}>{statusLabel}</span></td>
                       <td className="note-cell" title={svc.note ?? ''}>{svc.note ?? ''}</td>
                     </tr>
                   );
@@ -814,7 +819,7 @@ function App() {
                           {f.known_exploited && <span className="badge badge-kev">KEV</span>}
                         </span>
                       </td>
-                      <td className="font-mono">{f.cvss_score ?? '—'}</td>
+                      <td className="font-mono">{f.cvss_score != null ? Number(f.cvss_score).toFixed(1) : '—'}</td>
                       <td>
                         <span className="font-mono" style={{ color: riskColor(f.risk_score) }}>
                           {f.risk_score ?? '—'}

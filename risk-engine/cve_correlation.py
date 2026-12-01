@@ -74,6 +74,36 @@ MOCK_CVE_DB: Dict[str, List[Dict[str, Any]]] = {
 }
 
 
+def _build_findings(
+    merged_cves: dict[str, dict],
+    cve_from_cpe: dict[str, bool],
+    version: str,
+) -> List[Finding]:
+    """Convert merged NVD CVE entries into Finding objects with calibrated confidence."""
+    distro_suffixed = has_distro_suffix(version)
+    findings: List[Finding] = []
+    for cve_id, entry in merged_cves.items():
+        confidence = 0.9 if cve_from_cpe.get(cve_id) else 0.75
+        # Banner matching sees only the upstream version and distros such as
+        # Ubuntu backport security fixes, so such matches may include
+        # already-patched CVEs.
+        if distro_suffixed:
+            confidence = min(confidence, 0.6)
+
+        findings.append(
+            Finding(
+                cve_id=entry["cve_id"],
+                cvss_score=entry["cvss_score"],
+                severity=entry["severity"],
+                known_exploited=entry["known_exploited"],
+                risk_score=0,
+                priority="",
+                confidence=confidence,
+            )
+        )
+    return findings
+
+
 def _correlate_nvd(
     product: str, version: str, cpes: list[str]
 ) -> Correlation:
@@ -86,7 +116,7 @@ def _correlate_nvd(
             detail=f"version {version!r} is a range or wildcard, not an exact version",
         )
 
-    # b. Build candidates as today
+    # b. Build candidates from BOTH CPE-derived and name-mapped sources, de-duplicated
     candidates: list[tuple[str, bool]] = []
     seen: set[str] = set()
 
@@ -99,11 +129,10 @@ def _correlate_nvd(
                 seen.add(cand)
                 candidates.append((cand, False))
 
-    if not candidates:
-        for cand in candidates_from_name(product, version):
-            if cand not in seen:
-                seen.add(cand)
-                candidates.append((cand, True))
+    for cand in candidates_from_name(product, version):
+        if cand not in seen:
+            seen.add(cand)
+            candidates.append((cand, True))
 
     # DROP every candidate whose CPE fails cpe_version_is_specific
     candidates = [
@@ -130,10 +159,10 @@ def _correlate_nvd(
     from nvd_cache import get_cached_cves, store_cves_in_cache
     from nvd_client import NVDError, fetch_cves_for_cpe
 
-    # d. Lookup loop
-    winning_cves: list[dict] | None = None
-    winning_candidate: str | None = None
-    winning_from_mapping: bool = False
+    # d. Lookup loop: query every candidate and merge results by cve_id
+    merged_cves: dict[str, dict] = {}
+    cve_from_cpe: dict[str, bool] = {}
+    matched_cpes: list[str] = []
     nvd_failed: bool = False
     nvd_error_msg: str = ""
 
@@ -164,52 +193,54 @@ def _correlate_nvd(
                     key_version,
                     exc,
                 )
+
+        logger.info("Candidate %r returned %d CVE(s)", candidate, len(cves))
         if cves:
-            winning_cves = cves
-            winning_candidate = candidate
-            winning_from_mapping = from_mapping
-            break
+            matched_cpes.append(candidate)
+            for entry in cves:
+                cve_id = entry["cve_id"]
+                if cve_id not in merged_cves:
+                    merged_cves[cve_id] = entry
+                if not from_mapping:
+                    cve_from_cpe[cve_id] = True
+                elif cve_id not in cve_from_cpe:
+                    cve_from_cpe[cve_id] = False
 
     # Outcomes:
-    if winning_cves is not None:
-        confidence = 0.9
-        if winning_from_mapping:
-            confidence = 0.75
-        # Banner matching sees only the upstream version and distros such as
-        # Ubuntu backport security fixes, so such matches may include
-        # already-patched CVEs.
-        if has_distro_suffix(version):
-            confidence = min(confidence, 0.6)
-
-        logger.info(
-            "Matched candidate %r with %d CVE(s)",
-            winning_candidate,
-            len(winning_cves),
+    if nvd_failed:
+        findings = _build_findings(merged_cves, cve_from_cpe, version)
+        if findings:
+            logger.info(
+                "Merged %d unique CVE(s) before NVD failure for %s %s",
+                len(findings),
+                product,
+                version,
+            )
+            detail = (
+                f"partial results: {len(findings)} CVEs found before NVD failed"
+                f" ({nvd_error_msg})"
+            )
+        else:
+            detail = nvd_error_msg or f"could not check {product} {version} against NVD"
+        return Correlation(
+            findings=findings,
+            status="lookup_failed",
+            detail=detail,
         )
 
-        findings: List[Finding] = []
-        for entry in winning_cves:
-            finding = Finding(
-                cve_id=entry["cve_id"],
-                cvss_score=entry["cvss_score"],
-                severity=entry["severity"],
-                known_exploited=entry["known_exploited"],
-                risk_score=0,
-                priority="",
-                confidence=confidence,
-            )
-            findings.append(finding)
+    if merged_cves:
+        findings = _build_findings(merged_cves, cve_from_cpe, version)
+        logger.info(
+            "Merged %d unique CVE(s) from %d spelling(s) for %s %s",
+            len(findings),
+            len(matched_cpes),
+            product,
+            version,
+        )
         return Correlation(
             findings=findings,
             status="checked",
-            detail=f"matched {winning_candidate} ({len(winning_cves)} CVEs)",
-        )
-
-    if nvd_failed:
-        return Correlation(
-            findings=[],
-            status="lookup_failed",
-            detail=nvd_error_msg or f"could not check {product} {version} against NVD",
+            detail=f"{len(findings)} CVEs from {len(matched_cpes)} spelling(s): {', '.join(matched_cpes)}",
         )
 
     candidate_list = [c for c, _ in candidates]
